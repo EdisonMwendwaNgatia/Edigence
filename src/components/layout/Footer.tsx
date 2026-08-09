@@ -110,9 +110,9 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
-          <p>© {new Date().getFullYear()} Edigence Labs. All rights reserved. Registered in Kenya.</p>
+          <p>© {new Date().getFullYear()} Edigence Labs. All rights reserved. </p>
           <div className="flex gap-6">
-            <span>Built with Next.js & TypeScript</span>
+            <span>Built by Edigence Labs</span>
             <span>Nairobi, Kenya</span>
           </div>
         </div>

@@ -8,7 +8,7 @@ export const COMPANY = {
   whatsappNumber: "254742644921",
   email: "hello@edigence.co.ke",
   location: "Nairobi Innovation Hub, Westlands, Nairobi, Kenya",
-  officeAddress: "9th Floor, Delta Corner Tower A, Westlands Rd, Nairobi",
+  officeAddress: "Remote - Nairobi, Kenya",
   workingHours: "Mon - Fri: 8:00 AM - 6:00 PM EAT",
   socials: {
     linkedin: "https://linkedin.com/company/edigence-labs",
