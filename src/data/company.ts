@@ -1,0 +1,25 @@
+export const COMPANY = {
+  name: "Edigence Labs",
+  tagline: "Software Solutions for Modern Businesses",
+  mission: "We build custom software, web applications, and automation systems that empower Kenyan businesses to build faster, automate operations, and scale with confidence.",
+  mantra: "Build → Automate → Grow",
+  phone: "+254 742 644 921",
+  phoneSecondary: "+254 742 254 329",
+  whatsappNumber: "254742644921",
+  email: "hello@edigence.co.ke",
+  location: "Nairobi Innovation Hub, Westlands, Nairobi, Kenya",
+  officeAddress: "9th Floor, Delta Corner Tower A, Westlands Rd, Nairobi",
+  workingHours: "Mon - Fri: 8:00 AM - 6:00 PM EAT",
+  socials: {
+    linkedin: "https://linkedin.com/company/edigence-labs",
+    twitter: "https://x.com/edigencelabs",
+    github: "https://github.com/edigence-labs",
+    whatsapp: "https://wa.me/254742644921",
+  },
+  stats: [
+    { value: "45+", label: "Projects Shipped" },
+    { value: "99.9%", label: "Uptime Guaranteed" },
+    { value: "100%", label: "Kenyan Business Optimized" },
+    { value: "24/7", label: "Dedicated Support" },
+  ],
+};
