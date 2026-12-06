@@ -1,73 +1,49 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
 import { ProjectCard } from "@/components/ui/ProjectCard";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Button } from "@/components/ui/Button";
-import { ArrowRight } from "lucide-react";
 
 export const FeaturedProjects: React.FC = () => {
-  const [filter, setFilter] = useState<string>("All");
-
-  const categories = [
-    "All",
-    "Web Application",
-    "Business Website",
-    "E-commerce",
-    "Business Automation",
-    "Mobile Application"
-  ];
-
-  const filteredProjects =
-    filter === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+  const featured = PROJECTS.slice(0, 3);
 
   return (
-    <section className="py-16 sm:py-20 lg:py-28 bg-slate-900/40 relative overflow-hidden border-t border-slate-800/60">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <SectionHeading
-          eyebrow="SELECTED WORK"
-          title="Engineered Solutions Built by Edigence Labs"
-          highlightText="Built by Edigence Labs"
-          description="Explore real software applications, school platforms, ISP portals, mobile e-commerce apps, and AI prototypes."
-        />
+    <section className="relative isolate overflow-hidden border-t border-white/8 bg-[#070707] py-20 sm:py-24 lg:py-32">
+      {/* Same grey wash as the hero, mirrored to the left */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 45% at 10% 0%, rgba(255,255,255,0.05), transparent 70%)",
+        }}
+      />
 
-        {/* ── Category Filter — horizontal scroll on mobile ── */}
-        <div
-          className="flex gap-2 mb-10 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`
-                shrink-0 px-4 py-2.5 rounded-xl text-xs font-mono font-medium
-                transition-all min-h-[44px] whitespace-nowrap
-                ${filter === cat
-                  ? "bg-cyan-500 text-slate-950 font-bold shadow-lg shadow-cyan-500/20"
-                  : "bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
-                }
-              `}
-            >
-              {cat}
-            </button>
-          ))}
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-light leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Software we&apos;ve built and shipped
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-neutral-400 sm:text-[15px]">
+              School platforms, an ISP portal, e-commerce stores and an AI
+              prototype. Real products, running today.
+            </p>
+          </div>
+
+          <Link
+            href="/projects"
+            className="group inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-neutral-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            View all projects and pricing
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
-        {/* ── Cards: single-column mobile, multi-col md+ ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-          {filteredProjects.map((project) => (
+        <div className="mt-12 grid grid-cols-1 gap-5 sm:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {featured.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
-        </div>
-
-        <div className="mt-10 sm:mt-12 text-center">
-          <Button variant="cyan" size="lg" href="/projects" className="w-full sm:w-auto justify-center !min-h-[52px]">
-            View All Projects & Pricing <ArrowRight className="w-5 h-5 ml-1" />
-          </Button>
         </div>
       </div>
     </section>

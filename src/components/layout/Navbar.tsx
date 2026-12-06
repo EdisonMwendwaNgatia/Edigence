@@ -4,107 +4,93 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { COMPANY } from "@/data/company";
-import { Button } from "@/components/ui/Button";
-import { Menu, X, Code2, MessageSquare, ArrowRight } from "lucide-react";
+import { Menu, X, Box, MessageSquare, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const NAV_LINKS = [
+  { name: "About", href: "/about" },
   { name: "Services", href: "/services" },
-  { name: "Solutions", href: "/solutions" },
   { name: "Projects", href: "/projects" },
-  { name: "About Us", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
+
+const WHATSAPP_HREF = `https://wa.me/${COMPANY.whatsappNumber}`;
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  /* ── Scroll condensation ─────────────────────────── */
+  /* ── Condense once the page scrolls ──────────────── */
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  /* ── Lock body scroll when mobile menu is open ───── */
+  /* ── Lock body scroll while the mobile menu is open ─ */
   useEffect(() => {
-  document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
 
-  return () => {
-    document.body.style.overflow = "";
-  };
-}, [mobileMenuOpen]);
-
-  /* ── Close menu on route change ─────────────────── */
-
-  /* ── Close menu on Escape key ────────────────────── */
+  /* ── Close on Escape ─────────────────────────────── */
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") setMobileMenuOpen(false);
   }, []);
   useEffect(() => {
-    if (mobileMenuOpen) window.addEventListener("keydown", handleKeyDown);
+    if (!mobileMenuOpen) return;
+    window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen, handleKeyDown]);
 
-const toggleMenu = () => {
-  setMobileMenuOpen((prev) => !prev);
-};
+  const toggleMenu = () => setMobileMenuOpen((prev) => !prev);
+  const closeMenu = () => setMobileMenuOpen(false);
 
-  const closeMenu = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    setMobileMenuOpen(false);
-  };
+  // Transparent over the hero, then the same near-black as the hero with blur.
+  const solid = scrolled || mobileMenuOpen;
 
   return (
     <>
       <header
-  className={`fixed top-0 left-0 right-0 z-100 pointer-events-auto transition-all duration-300 ${
-          scrolled
-            ? "bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 py-2.5 shadow-xl"
-            : "bg-slate-950/80 backdrop-blur-md border-b border-slate-800/40 py-3.5"
+        className={`fixed inset-x-0 top-0 z-100 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+          solid
+            ? "border-white/8 bg-[#070707]/80 backdrop-blur-xl"
+            : "border-transparent bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Brand Logo */}
+        <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto] items-center px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr] lg:px-8">
+          {/* Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2 group min-h-11"
-            aria-label="Edigence Labs — Home"
             onClick={closeMenu}
+            aria-label="Edigence Labs, home"
+            className="group flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-tr from-cyan-500 to-teal-400 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-shadow shrink-0">
-              <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-cyan-400">
-                <Code2 className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1 font-sans leading-tight">
-                Edigence <span className="text-cyan-400">Labs</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-mono text-slate-400 -mt-0.5 tracking-widest uppercase">
-                Build • Automate • Grow
-              </span>
-            </div>
+            <Box
+              className="h-5 w-5 text-white transition-transform duration-500 group-hover:rotate-12"
+              strokeWidth={1.5}
+            />
+            <span className="text-[17px] leading-none tracking-tight text-white">
+              <span className="font-medium">Edigence</span>{" "}
+              <span className="font-light text-neutral-500">Labs</span>
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav
-            className="hidden md:flex items-center gap-1 bg-slate-900/60 p-1.5 rounded-full border border-slate-800/80 backdrop-blur-md"
-            aria-label="Main navigation"
-          >
+          {/* Centred links (desktop) */}
+          <nav className="hidden items-center gap-8 md:flex lg:gap-10" aria-label="Main navigation">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all min-h-9 inline-flex items-center ${
-                    isActive
-                      ? "bg-cyan-500/15 text-cyan-300 font-semibold border border-cyan-500/30"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/50"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`rounded-sm text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+                    isActive ? "text-white" : "text-neutral-400 hover:text-white"
                   }`}
                 >
                   {link.name}
@@ -113,121 +99,104 @@ const toggleMenu = () => {
             })}
           </nav>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Right actions (desktop) */}
+          <div className="hidden items-center justify-end gap-6 md:flex">
             <a
-              href={`https://wa.me/${COMPANY.whatsappNumber}`}
+              href={WHATSAPP_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap-target p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-emerald-400 hover:bg-emerald-950/30 transition-all"
-              title="Chat on WhatsApp"
-              aria-label="Chat on WhatsApp"
+              className="rounded-sm text-[13px] text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              <MessageSquare className="w-4 h-4" />
+              WhatsApp
             </a>
-            <Button variant="cyan" size="sm" href="/contact">
-              Start a Project →
-            </Button>
+            <Link
+              href="/contact"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13px] font-medium text-black transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Start a project
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          {/* Mobile Actions: Direct WhatsApp Icon + Interactive Hamburger */}
-          <div className="md:hidden flex items-center gap-2 relative z-110 pointer-events-auto">
+          {/* Mobile actions */}
+          <div className="flex items-center gap-2 md:hidden">
             <a
-              href={`https://wa.me/${COMPANY.whatsappNumber}`}
+              href={WHATSAPP_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-11 h-11 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 flex items-center justify-center active:scale-95 transition-transform"
               aria-label="Chat on WhatsApp"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-neutral-300 transition-colors active:bg-white/10"
             >
-              <MessageSquare className="w-5 h-5" />
+              <MessageSquare className="h-4.5 w-4.5" />
             </a>
-
-           <button
-  type="button"
-  onClick={toggleMenu}
-  className="relative z-120 w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 flex items-center justify-center focus:outline-none active:scale-95 transition-transform cursor-pointer touch-manipulation pointer-events-auto"
-  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-  aria-expanded={mobileMenuOpen}
->
-  {mobileMenuOpen ? (
-    <X className="w-6 h-6 text-cyan-400 pointer-events-none" />
-  ) : (
-    <Menu className="w-6 h-6 text-slate-100 pointer-events-none" />
-  )}
-</button>
+            <button
+              type="button"
+              onClick={toggleMenu}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              className="flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-white/10 text-white transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* ── Mobile Full-Screen Dropdown Overlay ─────────────────────────── */}
+      {/* ── Mobile menu ───────────────────────────────── */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             key="mobile-drawer"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 top-[60px] z-[90] md:hidden bg-slate-950/98 border-t border-slate-800 backdrop-blur-2xl flex flex-col justify-between p-5 pb-8 overflow-y-auto"
+            className="fixed inset-0 top-16 z-90 flex flex-col justify-between overflow-y-auto bg-[#070707] px-5 pb-8 pt-4 md:hidden"
           >
-            {/* Nav Links */}
-            <div className="space-y-1.5 pt-2">
-              <span className="text-[11px] uppercase font-mono tracking-wider text-slate-500 px-3 mb-2 block">
-                Navigation
-              </span>
-              {NAV_LINKS.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMenu}
-                    className={`
-                      flex items-center justify-between
-                      px-4 py-3.5 rounded-xl text-base font-semibold transition-colors min-h-12.5
-                      ${isActive
-                        ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
-                        : "text-slate-200 hover:bg-slate-900 active:bg-slate-900"
-                      }
-                    `}
-                  >
-                    <span>{link.name}</span>
-                    {isActive ? (
-                      <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                    ) : (
-                      <ArrowRight className="w-4 h-4 text-slate-600" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
+            <nav aria-label="Mobile navigation">
+              <ul className="divide-y divide-white/8">
+                {NAV_LINKS.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={closeMenu}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex min-h-16 items-center justify-between text-2xl font-light tracking-tight transition-colors ${
+                          isActive ? "text-white" : "text-neutral-400 active:text-white"
+                        }`}
+                      >
+                        {link.name}
+                        <ArrowRight
+                          className={`h-5 w-5 ${isActive ? "text-white" : "text-neutral-600"}`}
+                          strokeWidth={1.5}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-            {/* Bottom Actions */}
-            <div className="pt-6 border-t border-slate-800/80 space-y-3 mt-6">
-              <Button
-                variant="cyan"
-                size="lg"
+            <div className="mt-8 space-y-4">
+              <Link
                 href="/contact"
-                className="w-full justify-center min-h-13"
                 onClick={closeMenu}
+                className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-medium text-black active:bg-neutral-200"
               >
-                Start a Project <ArrowRight className="w-5 h-5 ml-1" />
-              </Button>
-
+                Start a project
+                <ArrowRight className="h-4 w-4" />
+              </Link>
               <a
-                href={`https://wa.me/${COMPANY.whatsappNumber}`}
+                href={WHATSAPP_HREF}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={closeMenu}
-                className="
-                  w-full min-h-13 px-4 rounded-xl
-                  bg-emerald-950/50 border border-emerald-500/40
-                  text-emerald-400 text-sm font-semibold
-                  flex items-center justify-center gap-2
-                  active:bg-emerald-900/60 transition-colors
-                "
+                className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full border border-white/12 text-sm text-neutral-200 active:bg-white/5"
               >
-                <MessageSquare className="w-5 h-5" /> Chat on WhatsApp
+                <MessageSquare className="h-4.5 w-4.5" />
+                Chat on WhatsApp
               </a>
             </div>
           </motion.div>

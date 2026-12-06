@@ -2,51 +2,61 @@ import React from "react";
 import Link from "next/link";
 import { COMPANY } from "@/data/company";
 import { SERVICES } from "@/data/services";
-import { Code2, Phone, Mail, MapPin, MessageSquare, ArrowUpRight } from "lucide-react";
+import { Box, ArrowUpRight } from "lucide-react";
+import { FooterParticleWave } from "@/components/layout/FooterParticleWave";
+
+const linkClass =
+  "inline-block rounded-sm py-0.5 text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+
+const headingClass = "text-xs text-neutral-500";
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-slate-950 border-t border-slate-800/80 pt-16 pb-12 text-slate-400 text-sm relative overflow-hidden">
-      {/* Background Accent Gradients */}
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+    <footer className="relative isolate overflow-hidden border-t border-white/8 bg-[#070707] pt-16 text-sm text-neutral-400 sm:pt-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 50% at 50% 0%, rgba(255,255,255,0.04), transparent 70%)",
+        }}
+      />
+      <FooterParticleWave />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-slate-800/60">
-          
-          {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-cyan-500 to-teal-400 p-0.5">
-                <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-cyan-400">
-                  <Code2 className="w-4 h-4" />
-                </div>
-              </div>
-              <span className="text-xl font-extrabold text-white tracking-tight">
-                Edigence <span className="text-cyan-400">Labs</span>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 pb-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Brand */}
+          <div className="sm:col-span-2 lg:col-span-4">
+            <Link
+              href="/"
+              aria-label="Edigence Labs, home"
+              className="group flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <Box
+                className="h-5 w-5 text-white transition-transform duration-500 group-hover:rotate-12"
+                strokeWidth={1.5}
+              />
+              <span className="text-[17px] leading-none tracking-tight text-white">
+                <span className="font-medium">Edigence</span>{" "}
+                <span className="font-light text-neutral-500">Labs</span>
               </span>
             </Link>
 
-            <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-              Engineered software solutions for modern Kenyan businesses. We build custom web apps, e-commerce stores, POS automation, and high-performance business portals.
+            <p className="mt-5 max-w-xs leading-relaxed text-neutral-400">
+              Custom web apps, e-commerce stores, POS automation and business
+              portals for Kenyan businesses.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono text-cyan-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>{COMPANY.mantra}</span>
-            </div>
+            <p className="mt-5 text-xs text-neutral-500">{COMPANY.mantra}</p>
           </div>
 
-          {/* Core Services Column */}
-          <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white font-semibold">Our Services</h4>
-            <ul className="space-y-2">
+          {/* Services */}
+          <div className="lg:col-span-3 lg:col-start-6">
+            <h4 className={headingClass}>Services</h4>
+            <ul className="mt-4 space-y-1.5">
               {SERVICES.map((s) => (
                 <li key={s.id}>
-                  <Link
-                    href={`/services#${s.slug}`}
-                    className="hover:text-cyan-400 transition-colors inline-block py-0.5"
-                  >
+                  <Link href={`/services#${s.slug}`} className={linkClass}>
                     {s.title}
                   </Link>
                 </li>
@@ -54,67 +64,62 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Quick Links Column */}
-          <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white font-semibold">Company</h4>
-            <ul className="space-y-2">
+          {/* Company */}
+          <div className="lg:col-span-2">
+            <h4 className={headingClass}>Company</h4>
+            <ul className="mt-4 space-y-1.5">
               <li>
-                <Link href="/about" className="hover:text-cyan-400 transition-colors">About Edigence</Link>
+                <Link href="/about" className={linkClass}>About</Link>
               </li>
               <li>
-                <Link href="/projects" className="hover:text-cyan-400 transition-colors">Selected Work</Link>
+                <Link href="/projects" className={linkClass}>Projects</Link>
               </li>
               <li>
-                <Link href="/solutions" className="hover:text-cyan-400 transition-colors">Industry Solutions</Link>
+                <Link href="/services" className={linkClass}>Industries</Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-cyan-400 transition-colors">Start a Project</Link>
+                <Link href="/contact" className={linkClass}>Contact</Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact Column */}
-          <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white font-semibold">Direct Contact</h4>
-            <ul className="space-y-3 text-xs">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                <span>{COMPANY.officeAddress}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-cyan-400 shrink-0" />
-                <a href={`tel:${COMPANY.phone.replace(/\s+/g, "")}`} className="hover:text-white transition-colors">
+          {/* Contact */}
+          <div className="lg:col-span-2">
+            <h4 className={headingClass}>Get in touch</h4>
+            <ul className="mt-4 space-y-3 leading-relaxed">
+              <li>{COMPANY.officeAddress}</li>
+              <li>
+                <a
+                  href={`tel:${COMPANY.phone.replace(/\s+/g, "")}`}
+                  className={linkClass}
+                >
                   {COMPANY.phone}
                 </a>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
-                <a href={`mailto:${COMPANY.email}`} className="hover:text-white transition-colors">
+              <li>
+                <a href={`mailto:${COMPANY.email}`} className={`${linkClass} break-all`}>
                   {COMPANY.email}
                 </a>
               </li>
-              <li className="flex items-center gap-2.5 pt-1">
+              <li className="pt-2">
                 <a
                   href={`https://wa.me/${COMPANY.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-900/50 font-semibold transition-colors"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 text-[13px] text-neutral-200 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" /> Direct WhatsApp <ArrowUpRight className="w-3 h-3" />
+                  WhatsApp us
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </li>
             </ul>
           </div>
-
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
-          <p>© {new Date().getFullYear()} Edigence Labs. All rights reserved. </p>
-          <div className="flex gap-6">
-            <span>Built by Edigence Labs</span>
-            <span>Nairobi, Kenya</span>
-          </div>
+        {/* Bottom bar */}
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-white/8 py-6 text-xs text-neutral-500 sm:flex-row sm:items-center">
+          <p>&copy; {new Date().getFullYear()} Edigence Labs. All rights reserved.</p>
+          <p>Nairobi, Kenya</p>
         </div>
       </div>
     </footer>

@@ -2,72 +2,79 @@
 
 import React, { useState } from "react";
 import { PROJECTS } from "@/data/projects";
-import { ProjectCard } from "@/components/ui/ProjectCard";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { CTA } from "@/components/home/CTA";
+import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
+import { ProjectsHero } from "@/components/projects/ProjectsHero";
+
+const CATEGORIES = [
+  "All",
+  "Web Application",
+  "Business Website",
+  "E-commerce",
+  "Business Automation",
+  "Mobile Application",
+];
 
 export default function ProjectsPage() {
   const [filter, setFilter] = useState<string>("All");
 
-  const categories = [
-    "All",
-    "Web Application",
-    "Business Website",
-    "E-commerce",
-    "Business Automation",
-    "Mobile Application"
-  ];
-
-  const filteredProjects =
-    filter === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+  const filtered =
+    filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
   return (
-    <div className="pt-28 sm:pt-32 pb-16 sm:pb-20 bg-slate-950 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Page Hero */}
-        <SectionHeading
-          eyebrow="PORTFOLIO & CASE STUDIES"
-          title="Engineered Solutions Built by Edigence Labs"
-          highlightText="Built by Edigence Labs"
-          description="Explore our authentic projects across web applications, school portals, ISP sites, mobile e-commerce apps, POS tools, and AI prototypes—complete with starting pricing."
-        />
+    <div className="bg-[#070707]">
+      {/* ── Hero ────────────────────────────────────── */}
+      <ProjectsHero
+        projectCount={PROJECTS.length}
+        categoryCount={CATEGORIES.length - 1}
+      />
 
-        {/* Filter Pills — horizontal scroll on mobile */}
-        <div
-          className="flex gap-2 mb-10 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`
-                shrink-0 px-4 py-2.5 rounded-xl text-xs font-mono font-medium transition-all min-h-[44px] whitespace-nowrap
-                ${filter === cat
-                  ? "bg-cyan-500 text-slate-950 font-bold shadow-lg shadow-cyan-500/20"
-                  : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
-                }
-              `}
-            >
-              {cat}
-            </button>
-          ))}
+      {/* ── Sticky filter bar ───────────────────────── */}
+      <div
+        id="showcase"
+        className="sticky top-16 z-30 scroll-mt-16 border-y border-white/8 bg-[#070707]/80 backdrop-blur-xl"
+      >
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+          <div
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+            style={{ scrollbarWidth: "none" }}
+            role="group"
+            aria-label="Filter projects by category"
+          >
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilter(cat)}
+                aria-pressed={filter === cat}
+                className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  filter === cat
+                    ? "bg-white font-medium text-black"
+                    : "border border-white/10 text-neutral-400 hover:border-white/25 hover:text-white"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <span className="hidden shrink-0 text-xs tabular-nums text-neutral-500 sm:block">
+            {filtered.length} {filtered.length === 1 ? "project" : "projects"}
+          </span>
         </div>
-
-        {/* Projects Grid — single col mobile, 2-col md, 3-col lg */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-
       </div>
 
-      <div className="mt-16 sm:mt-20">
-        <CTA />
+      {/* ── Showcase ────────────────────────────────── */}
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        {filtered.length > 0 ? (
+          <div key={filter}>
+            {filtered.map((project, i) => (
+              <ProjectShowcase key={project.id} project={project} index={i} />
+            ))}
+          </div>
+        ) : (
+          <p className="py-32 text-center text-sm text-neutral-500">
+            No projects in this category yet.
+          </p>
+        )}
       </div>
     </div>
   );

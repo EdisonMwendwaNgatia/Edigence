@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     "business automation Kenya",
     "school management system Kenya",
     "POS software Kenya",
-    "Edigence Labs"
+    "Edigence Labs",
   ],
   authors: [{ name: "Edigence Labs", url: "https://edigence.co.ke" }],
   creator: "Edigence Labs",
@@ -69,15 +69,24 @@ export const metadata: Metadata = {
   },
 };
 
+// Matches the site's near-black so the mobile browser bar blends in
+export const viewport: Viewport = {
+  themeColor: "#070707",
+  colorScheme: "dark",
+};
+
+const WHATSAPP_MESSAGE = "Hi Edigence Labs, I'd like to discuss a software project.";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // JSON-LD Structured Data for LocalBusiness & Organization
+  // JSON-LD structured data. "SoftwareCompany" is not a schema.org type,
+  // so this uses ProfessionalService (a LocalBusiness) alongside Organization.
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareCompany",
+    "@type": ["Organization", "ProfessionalService"],
     name: COMPANY.name,
     url: "https://edigence.co.ke",
     logo: "https://edigence.co.ke/logo.png",
@@ -99,7 +108,7 @@ export default function RootLayout({
       COMPANY.socials.linkedin,
       COMPANY.socials.twitter,
       COMPANY.socials.github,
-    ],
+    ].filter(Boolean),
   };
 
   return (
@@ -107,28 +116,42 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          // Escape "<" so the JSON can never close the script tag early
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/20 selection:text-cyan-400">
+      <body className="flex min-h-screen flex-col bg-[#070707] text-neutral-100 antialiased selection:bg-white/20 selection:text-white">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-200 focus:rounded-full focus:bg-white focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-black"
+        >
+          Skip to content
+        </a>
+
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <Footer />
 
-        {/* Sticky Floating WhatsApp Quick Lead Button — safe-area aware */}
+        {/* Floating WhatsApp button: dark glass pill, safe-area aware */}
         <a
-          href={`https://wa.me/${COMPANY.whatsappNumber}`}
+          href={`https://wa.me/${COMPANY.whatsappNumber}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
           target="_blank"
           rel="noopener noreferrer"
           style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))" }}
-          className="fixed right-4 sm:right-6 z-40 p-3.5 sm:px-4 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold shadow-2xl shadow-emerald-500/40 hover:scale-105 transition-all flex items-center gap-2 group"
+          className="group fixed right-4 z-40 flex h-12 items-center gap-2.5 rounded-full border border-white/15 bg-[#0d0d0e]/90 px-3.5 text-white shadow-2xl shadow-black/60 backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-[#151516] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-6 sm:px-5"
           title="Chat directly on WhatsApp"
           aria-label="Chat on WhatsApp"
         >
-          <MessageSquare className="w-5 h-5 sm:w-5 sm:h-5 fill-slate-950 shrink-0" />
-          <span className="hidden sm:inline text-xs font-mono tracking-wide pr-1">
-            Chat on WhatsApp
-          </span>
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#070707]"
+          />
+          <MessageSquare className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+          <span className="hidden text-[13px] sm:inline">Chat on WhatsApp</span>
         </a>
       </body>
     </html>

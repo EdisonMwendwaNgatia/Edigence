@@ -1,251 +1,116 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
+import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import { ProjectItem } from "@/data/projects";
-import { Badge } from "./Badge";
-import { ExternalLink, ArrowRight, CheckCircle2, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { ExternalLink, ChevronRight } from "lucide-react";
+
+type ProjectWithImage = ProjectItem & { image?: string | StaticImageData };
 
 interface ProjectCardProps {
-  project: ProjectItem;
+  project: ProjectWithImage;
 }
 
+const Tag: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="rounded-full border border-white/10 px-3 py-1 text-[11px] text-neutral-400">
+    {children}
+  </span>
+);
+
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const initial = project.title.trim().charAt(0).toUpperCase();
 
   return (
-    <>
-      <motion.div
-        whileHover={{ y: -6 }}
-        transition={{ duration: 0.2 }}
-        className="group relative bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/40 rounded-2xl overflow-hidden flex flex-col justify-between backdrop-blur-sm shadow-xl hover:shadow-cyan-500/10 transition-all duration-300"
-      >
-        {/* Card Header */}
-        <div>
-          <div className="relative p-6 bg-slate-950/80 border-b border-slate-800/60 overflow-hidden">
-            {/* Ambient background glow */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-full blur-2xl group-hover:bg-cyan-500/10 transition-all pointer-events-none" />
+      <article className="group flex flex-col rounded-3xl border border-white/8 bg-white/2 p-2 transition-colors duration-300 hover:border-white/20">
+        {/* Visual: project image if provided, otherwise a glossy tile */}
+        <div
+          className="relative flex h-44 items-center justify-center overflow-hidden rounded-[1.25rem] sm:h-48"
+          style={{
+            background:
+              "radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,0.09), transparent 60%), linear-gradient(180deg, #0f1012, #09090a)",
+          }}
+        >
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt={`${project.title} preview`}
+              fill
+              sizes="(min-width: 1024px) 28vw, (min-width: 640px) 45vw, 100vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <>
+              <div className="pointer-events-none absolute bottom-6 h-5 w-28 rounded-full bg-black/80 blur-xl" />
+              <div
+                className="relative flex h-20 w-20 rotate-12 items-center justify-center rounded-2xl border border-white/10 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-105"
+                style={{
+                  background:
+                    "radial-gradient(120% 120% at 20% 10%, rgba(255,255,255,0.22), rgba(255,255,255,0) 40%), linear-gradient(145deg, #2a2d33, #0c0d10 65%, #050506)",
+                  boxShadow: "inset 0 0 18px rgba(255,255,255,0.05)",
+                }}
+              >
+                <span className="-rotate-12 text-3xl font-light text-white/85 transition-transform duration-500 group-hover:-rotate-6">
+                  {initial}
+                </span>
+              </div>
+            </>
+          )}
 
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <Badge variant="cyan">{project.category}</Badge>
-              {project.isPrototype ? (
-                <Badge variant="violet">PROTOTYPE</Badge>
-              ) : project.yearCompleted ? (
-                <span className="text-xs font-mono text-slate-500">{project.yearCompleted}</span>
-              ) : null}
-            </div>
-
-            <h3 className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-1">
-              {project.title}
-            </h3>
-            {project.client && (
-              <span className="text-xs font-mono text-slate-400 mt-1 block">
-                {project.client}
-              </span>
-            )}
-          </div>
-
-          {/* Card Body */}
-          <div className="p-6 space-y-4">
-            <p className="text-slate-400 text-sm leading-relaxed line-clamp-3">
-              {project.shortDescription}
-            </p>
-
-            {/* Starting Price Box */}
-            <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800/70 flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Starting from</span>
-              <span className="text-sm font-extrabold font-mono text-cyan-400">{project.startingPrice}</span>
-            </div>
-
-            {/* Tech Stack Tags */}
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {project.tags.map((tag, idx) => (
-                <Badge key={idx} variant="slate" className="text-[11px]">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Card Actions */}
-        <div className="px-5 pb-5 pt-0 border-t border-slate-800/40 mt-auto flex items-center gap-2">
-          <button
-            onClick={() => setIsOpen(true)}
-            className="flex-1 min-h-12 px-4 rounded-xl bg-slate-800/60 hover:bg-slate-800 active:bg-slate-700 border border-slate-700/60 hover:border-slate-600 text-slate-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
-          >
-            View Details
-          </button>
-
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-12 px-4 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 active:bg-cyan-500/30 border border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shrink-0"
-            >
-              Live Demo <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+          {project.isPrototype && (
+            <span className="absolute left-4 top-4 rounded-full border border-white/12 bg-black/40 px-3 py-1 text-[11px] text-neutral-300 backdrop-blur">
+              Prototype
+            </span>
           )}
         </div>
-      </motion.div>
 
-      {/* Case Study Modal */}
-      <AnimatePresence>
-        {isOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-slate-950/80 backdrop-blur-md"
-            onClick={() => setIsOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ type: "spring", stiffness: 320, damping: 35 }}
-              onClick={(e) => e.stopPropagation()}
-              className="
-                relative w-full max-w-3xl bg-slate-900 border border-slate-800 shadow-2xl
-                rounded-t-2xl sm:rounded-2xl
-                max-h-[92vh] sm:max-h-[90vh] overflow-y-auto
-                p-5 sm:p-8
-              "
-            >
-              {/* Close Button — 44×44 tap target */}
-              <button
-                onClick={() => setIsOpen(false)}
-                className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white rounded-xl bg-slate-800/60 hover:bg-slate-800 transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* Modal Header */}
-              <div className="mb-6 border-b border-slate-800 pb-5">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <Badge variant="cyan">{project.category}</Badge>
-                  {project.isPrototype && <Badge variant="violet">R&D PROTOTYPE</Badge>}
-                  {project.client && (
-                    <span className="text-xs font-mono text-slate-400">• {project.client}</span>
-                  )}
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{project.title}</h2>
-                <div className="mt-2 inline-flex items-center gap-2 text-xs font-mono text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-lg border border-cyan-500/20">
-                  <span>Starting from: <strong>{project.startingPrice}</strong></span>
-                </div>
-              </div>
-
-              {/* Modal Content */}
-              <div className="space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
-                <div>
-                  <h4 className="text-xs uppercase font-mono tracking-wider text-slate-400 mb-2">
-                    Project Overview
-                  </h4>
-                  <p className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-slate-300">
-                    {project.fullDescription}
-                  </p>
-                </div>
-
-                {project.challenge && (
-                  <div>
-                    <h4 className="text-xs uppercase font-mono tracking-wider text-cyan-400 mb-2">
-                      Challenge & Objective
-                    </h4>
-                    <p className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-slate-300">
-                      {project.challenge}
-                    </p>
-                  </div>
-                )}
-
-                {project.solution && (
-                  <div>
-                    <h4 className="text-xs uppercase font-mono tracking-wider text-teal-400 mb-2">
-                      Engineering Approach
-                    </h4>
-                    <p className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-slate-300">
-                      {project.solution}
-                    </p>
-                  </div>
-                )}
-
-                {/* Factual Key Features List */}
-                <div>
-                  <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400 mb-3">
-                    Key Features & Capabilities
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {project.features.map((feat, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 flex items-start gap-2 text-xs sm:text-sm text-slate-200"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tech Stack */}
-                <div>
-                  <h4 className="text-xs uppercase font-mono tracking-wider text-slate-400 mb-2">
-                    Technology Stack
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag, idx) => (
-                      <Badge key={idx} variant="cyan">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom CTA Box */}
-              <div className="mt-8 p-4 sm:p-5 rounded-xl bg-slate-950 border border-cyan-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs font-mono text-cyan-400 block uppercase font-semibold">
-                    Need something similar?
-                  </span>
-                  <span className="text-sm text-slate-300">
-                    Let&apos;s build a custom software solution tailored to your business needs.
-                  </span>
-                </div>
-                <Link
-                  href="/contact"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full sm:w-auto min-h-12 px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors shrink-0"
-                >
-                  Start a Project <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-
-              {/* Modal Footer */}
-              <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                <span className="font-mono">Edigence Labs Project</span>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setIsOpen(false)}
-                    className="px-3 py-1.5 text-slate-400 hover:text-white"
-                  >
-                    Close
-                  </button>
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-semibold hover:bg-cyan-400 flex items-center gap-1.5 transition-colors"
-                    >
-                      Live Demo <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
+        <div className="flex flex-1 flex-col px-4 pb-4 pt-5 sm:px-5">
+          <div className="flex items-center justify-between gap-3 text-xs text-neutral-500">
+            <span>{project.category}</span>
+            {!project.isPrototype && project.yearCompleted ? (
+              <span>{project.yearCompleted}</span>
+            ) : null}
           </div>
-        )}
-      </AnimatePresence>
-    </>
+
+          <h3 className="mt-3 text-xl font-light tracking-tight text-white">{project.title}</h3>
+          {project.client && <p className="mt-0.5 text-xs text-neutral-500">{project.client}</p>}
+
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-400">
+            {project.shortDescription}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.tags.slice(0, 3).map((tag, idx) => (
+              <Tag key={idx}>{tag}</Tag>
+            ))}
+          </div>
+
+          <div className="mt-auto flex items-end justify-between gap-4 pt-6">
+            <div className="text-xs text-neutral-500">
+              Starting from
+              <span className="mt-0.5 block text-sm text-white">{project.startingPrice}</span>
+            </div>
+
+            <div className="flex items-center gap-4">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-sm text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  Live
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+              <Link
+                href={`/projects/${project.slug}`}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-black transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                View details
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </article>
   );
 };

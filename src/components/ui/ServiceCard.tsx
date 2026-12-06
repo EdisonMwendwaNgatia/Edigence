@@ -1,11 +1,7 @@
-"use client";
-
 import React from "react";
-import { ServiceItem } from "@/data/services";
-import { Badge } from "./Badge";
-import { Globe, Layout, Smartphone, ShoppingCart, Cpu, Server, Check, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { ServiceItem } from "@/data/services";
+import { Globe, Layout, Smartphone, ShoppingCart, Cpu, Server, ArrowUpRight } from "lucide-react";
 
 const iconMap: Record<string, React.ElementType> = {
   Globe,
@@ -13,7 +9,7 @@ const iconMap: Record<string, React.ElementType> = {
   Smartphone,
   ShoppingCart,
   Cpu,
-  Server
+  Server,
 };
 
 interface ServiceCardProps {
@@ -24,61 +20,54 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
   const Icon = iconMap[service.iconName] || Globe;
 
   return (
-    <motion.div
-      /* Disable whileHover lift on touch devices to avoid sticky hover state */
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2 }}
-      className="group relative bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 lg:p-8 flex flex-col justify-between backdrop-blur-sm shadow-xl hover:shadow-cyan-500/10 transition-all duration-300"
-    >
-      {/* Decorative Glow */}
-      <div className="absolute top-0 right-0 w-28 h-28 bg-cyan-500/5 rounded-full blur-2xl group-hover:bg-cyan-500/15 transition-all duration-500 pointer-events-none" />
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/8 bg-linear-to-b from-white/4.5 to-white/1 p-6 transition-colors duration-300 hover:border-white/20 sm:p-7">
+      {/* Light catching the top edge, like the polished cubes in the hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-white/30 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+      />
 
-      <div>
-        {/* Icon + Badge row */}
-        <div className="flex items-center justify-between mb-5">
-          {/* 56px icon container → comfortably above 44px tap-target threshold */}
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800/80 border border-slate-700/60 group-hover:border-cyan-500/50 flex items-center justify-center text-cyan-400 group-hover:text-cyan-300 group-hover:scale-105 transition-all shadow-inner shrink-0">
-            <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
-          </div>
-          <Badge variant="cyan" className="ml-2">{service.techStack[0]}</Badge>
-        </div>
-
-        {/* Title & Description */}
-        <h3 className="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-cyan-300 transition-colors">
-          {service.title}
-        </h3>
-        <p className="text-slate-400 text-sm leading-relaxed mb-5">
-          {service.shortDescription}
-        </p>
-
-        {/* Deliverables */}
-        <div className="space-y-2.5 pt-4 border-t border-slate-800/60">
-          <span className="text-xs uppercase font-mono text-slate-500 tracking-wider block">Key Deliverables</span>
-          {service.deliverables.slice(0, 3).map((item, idx) => (
-            <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
-              <Check className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
+      {/* Glossy black tile, one face of a cube */}
+      <div
+        className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 text-white"
+        style={{
+          background:
+            "radial-gradient(120% 120% at 20% 0%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 45%), linear-gradient(145deg, #2a2d33 0%, #0c0d10 70%)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
+        }}
+      >
+        <Icon className="h-5 w-5" strokeWidth={1.5} />
       </div>
 
-      {/* Footer — 44px min-height link */}
-      <div className="pt-4 border-t border-slate-800/40 mt-5 flex items-center justify-between">
-        <div className="flex flex-wrap gap-1">
-          {service.techStack.slice(1, 3).map((tech, idx) => (
-            <Badge key={idx} variant="slate" className="text-[10px]">
-              {tech}
-            </Badge>
-          ))}
-        </div>
-        <Link
-          href={`/contact?service=${service.slug}`}
-          className="min-h-[44px] flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:text-cyan-300 pl-2 group/link"
-        >
-          Build This <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" />
-        </Link>
-      </div>
-    </motion.div>
+      <h3 className="mt-7 text-xl font-medium tracking-tight text-white">
+        {service.title}
+      </h3>
+      <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
+        {service.shortDescription}
+      </p>
+
+      <ul className="mt-6 space-y-2.5 border-t border-white/8 pt-6">
+        {service.deliverables.slice(0, 3).map((item, idx) => (
+          <li key={idx} className="flex items-start gap-3 text-sm text-neutral-300">
+            <span
+              aria-hidden="true"
+              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-neutral-500"
+            />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Whole card is the tap target via the stretched link */}
+      <Link
+        href={`/contact?service=${service.slug}`}
+        className="mt-8 inline-flex min-h-11 w-fit items-center gap-2 text-sm text-white after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        Build this
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black">
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
+      </Link>
+    </article>
   );
 };

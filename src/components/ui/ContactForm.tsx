@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { COMPANY } from "@/data/company";
-import { Button } from "./Button";
-import { Send, CheckCircle2, MessageSquare, PhoneCall, Mail } from "lucide-react";
+import { Send, Check, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface ContactFormProps {
@@ -18,127 +17,184 @@ const PROJECT_TYPES = [
   "E-commerce Store",
   "Business Automation",
   "Deployment & Support",
-  "Other / Custom Project"
+  "Other / Custom Project",
 ];
 
+/**
+ * The page passes the ?service= / ?solution= slug (e.g. "web-applications"),
+ * which is not one of the chip labels. Map it to the closest chip.
+ */
+function resolveProjectType(initial?: string): string {
+  if (!initial) return PROJECT_TYPES[0];
+  const exact = PROJECT_TYPES.find((t) => t.toLowerCase() === initial.toLowerCase());
+  if (exact) return exact;
+
+  const s = initial.toLowerCase();
+  if (/(e-?commerce|shop|store)/.test(s)) return "E-commerce Store";
+  if (/(mobile|android|ios)/.test(s)) return "Mobile Application";
+  if (/(^|-)pos(-|$)|automation|erp/.test(s)) return "Business Automation";
+  if (/(deploy|support|hosting|maintenance)/.test(s)) return "Deployment & Support";
+  if (/(web-?app|application|platform|portal|dashboard)/.test(s)) return "Web Application";
+  if (/(website|site|landing)/.test(s)) return "Business Website";
+  return "Other / Custom Project";
+}
+
+const glass: React.CSSProperties = {
+  background: "linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012))",
+  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
+};
+
+const fieldClass =
+  "w-full rounded-xl border border-white/10 bg-white/3 px-4 text-sm text-white placeholder-neutral-600 transition-colors focus:border-white/40 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30";
+
 export const ContactForm: React.FC<ContactFormProps> = ({ initialService, className }) => {
-  const [selectedType, setSelectedType] = useState<string>(
-    initialService || PROJECT_TYPES[0]
+  const [selectedType, setSelectedType] = useState<string>(() =>
+    resolveProjectType(initialService)
   );
   const [description, setDescription] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
-    const messageText = `Hello Edigence Labs!%0A%0A*New Project Inquiry*%0A- *Project Type:* ${encodeURIComponent(selectedType)}%0A- *Name:* ${encodeURIComponent(name)}%0A- *Phone/WhatsApp:* ${encodeURIComponent(phone)}%0A- *Email:* ${encodeURIComponent(email)}%0A- *Details:* ${encodeURIComponent(description)}`;
-    const whatsappUrl = `https://wa.me/${COMPANY.whatsappNumber}?text=${messageText}`;
+    const message = [
+      "Hello Edigence Labs!",
+      "",
+      "*New project inquiry*",
+      `- *Project type:* ${selectedType}`,
+      `- *Name:* ${name}`,
+      `- *Phone/WhatsApp:* ${phone}`,
+      `- *Email:* ${email}`,
+      `- *Details:* ${description}`,
+    ].join("\n");
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-      if (typeof window !== "undefined") window.open(whatsappUrl, "_blank");
-    }, 600);
+    const url = `https://wa.me/${COMPANY.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+    // Open inside the click handler: a delayed window.open is blocked as a
+    // popup by Safari and most mobile browsers.
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWhatsappUrl(url);
+  };
+
+  const reset = () => {
+    setWhatsappUrl(null);
+    setDescription("");
   };
 
   return (
     <div className={className}>
       <AnimatePresence mode="wait">
-        {submitted ? (
+        {whatsappUrl ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-6 sm:p-10 bg-slate-900/90 border border-cyan-500/40 rounded-2xl text-center shadow-2xl backdrop-blur-md"
+            key="done"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="rounded-3xl border border-white/8 p-8 text-center sm:p-12"
+            style={glass}
           >
-            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-cyan-500/20 text-cyan-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-cyan-500/30">
-              <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/10 text-cyan-400">
+              <Check className="h-6 w-6" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Project Inquiry Received!</h3>
-            <p className="text-slate-300 text-sm max-w-md mx-auto mb-6">
-              Thank you, <span className="text-cyan-400 font-semibold">{name}</span>. We&apos;ve pre-opened WhatsApp so you can instantly chat with an Edigence Labs lead software engineer.
+            <h2 className="mt-6 text-2xl font-light tracking-tight text-white sm:text-3xl">
+              Your message is ready in WhatsApp
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-neutral-400">
+              Thanks, {name}. We opened WhatsApp with your details filled in.
+              Press send there and an Edigence Labs engineer will pick it up.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button
-                variant="cyan"
-                href={`https://wa.me/${COMPANY.whatsappNumber}`}
-                external
-                className="w-full sm:w-auto justify-center !min-h-[52px]"
+            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-black transition-colors hover:bg-neutral-200 sm:w-auto"
               >
-                <MessageSquare className="w-4 h-4 mr-2" /> Chat on WhatsApp Now
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setSubmitted(false)}
-                className="w-full sm:w-auto justify-center !min-h-[52px]"
+                Open WhatsApp again
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <button
+                type="button"
+                onClick={reset}
+                className="rounded-sm text-sm text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                Submit Another Request
-              </Button>
+                Send another request
+              </button>
             </div>
           </motion.div>
         ) : (
-          <form
+          <motion.form
+            key="form"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onSubmit={handleSubmit}
-            className="p-5 sm:p-8 lg:p-10 bg-slate-900/70 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur-md space-y-6"
+            className="space-y-8 rounded-3xl border border-white/8 p-6 sm:p-8 lg:p-10"
+            style={glass}
           >
-            <div className="border-b border-slate-800/80 pb-4">
-              <h3 className="text-lg sm:text-2xl font-bold text-white">Start Your Project</h3>
-              <p className="text-slate-400 text-xs sm:text-sm mt-1">
-                Tell us about your business goals. Zero commitment, instant response from our Nairobi technical team.
+            <div>
+              <h2 className="text-2xl font-light tracking-tight text-white sm:text-3xl">
+                Start your project
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">
+                Tell us what you need. No commitment, and your message goes
+                straight to our engineers on WhatsApp.
               </p>
             </div>
 
-            {/* Step 1: Project Type chips */}
-            <div>
-              <label className="block text-xs uppercase font-mono text-cyan-400 tracking-wider mb-3">
-                1. Select Project Type *
-              </label>
-              {/* 2-col on mobile to keep chips large enough to tap */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {PROJECT_TYPES.map((type) => (
-                  <button
-                    type="button"
-                    key={type}
-                    onClick={() => setSelectedType(type)}
-                    className={`
-                      min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-medium border text-left transition-all leading-snug
-                      ${selectedType === type
-                        ? "bg-cyan-500/20 border-cyan-500 text-cyan-300 font-semibold shadow-sm"
-                        : "bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
-                      }
-                    `}
-                  >
-                    {type}
-                  </button>
-                ))}
+            {/* Project type: real radio inputs, styled as pills */}
+            <fieldset>
+              <legend className="mb-3 text-xs text-neutral-500">What do you need? *</legend>
+              <div className="flex flex-wrap gap-2">
+                {PROJECT_TYPES.map((type) => {
+                  const id = `type-${type.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+                  return (
+                    <div key={type}>
+                      <input
+                        id={id}
+                        type="radio"
+                        name="projectType"
+                        value={type}
+                        checked={selectedType === type}
+                        onChange={() => setSelectedType(type)}
+                        className="peer sr-only"
+                      />
+                      <label
+                        htmlFor={id}
+                        className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-white/10 px-4 text-[13px] text-neutral-400 transition-colors hover:border-white/25 hover:text-white peer-checked:border-white peer-checked:bg-white peer-checked:text-black peer-checked:hover:text-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"
+                      >
+                        {type}
+                      </label>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            </fieldset>
 
-            {/* Step 2: Description */}
             <div>
-              <label className="block text-xs uppercase font-mono text-cyan-400 tracking-wider mb-2">
-                2. Short Project Description *
+              <label htmlFor="contact-description" className="mb-2 block text-xs text-neutral-500">
+                Tell us about it *
               </label>
               <textarea
+                id="contact-description"
                 required
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="What problem are you solving? E.g., 'We need an e-commerce website with M-Pesa checkout for our retail business in Nairobi...'"
-                inputMode="text"
-                className="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors resize-none"
+                placeholder="What problem are you solving? For example: an online store with M-Pesa checkout for our retail business in Nairobi."
+                className={`${fieldClass} resize-none py-3 leading-relaxed`}
               />
             </div>
 
-            {/* Step 3: Contact Info — single column on mobile */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-name" className="block text-xs uppercase font-mono text-slate-400 tracking-wider mb-1.5">
-                  Your Name *
+                <label htmlFor="contact-name" className="mb-2 block text-xs text-neutral-500">
+                  Your name *
                 </label>
                 <input
                   id="contact-name"
@@ -147,14 +203,13 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService, classN
                   autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. David Mwangi"
-                  className="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition-colors min-h-[48px]"
+                  placeholder="David Mwangi"
+                  className={`${fieldClass} h-12`}
                 />
               </div>
-
               <div>
-                <label htmlFor="contact-phone" className="block text-xs uppercase font-mono text-slate-400 tracking-wider mb-1.5">
-                  Phone / WhatsApp *
+                <label htmlFor="contact-phone" className="mb-2 block text-xs text-neutral-500">
+                  Phone or WhatsApp *
                 </label>
                 <input
                   id="contact-phone"
@@ -164,14 +219,13 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService, classN
                   inputMode="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. 0712 345 678"
-                  className="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition-colors min-h-[48px]"
+                  placeholder="0712 345 678"
+                  className={`${fieldClass} h-12`}
                 />
               </div>
-
-              <div>
-                <label htmlFor="contact-email" className="block text-xs uppercase font-mono text-slate-400 tracking-wider mb-1.5">
-                  Email Address *
+              <div className="sm:col-span-2">
+                <label htmlFor="contact-email" className="mb-2 block text-xs text-neutral-500">
+                  Email *
                 </label>
                 <input
                   id="contact-email"
@@ -182,83 +236,34 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService, classN
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="david@company.co.ke"
-                  className="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition-colors min-h-[48px]"
+                  className={`${fieldClass} h-12`}
                 />
               </div>
             </div>
 
-            {/* Submit */}
-            <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-slate-800/60">
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> Fast Turnaround
-                </span>
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> Free Architecture Consultation
-                </span>
-              </div>
+            <div className="flex flex-col gap-5 border-t border-white/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <ul className="space-y-1.5 text-xs text-neutral-500">
+                <li className="flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                  Fast turnaround
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                  Free architecture consultation
+                </li>
+              </ul>
 
-              <Button
+              <button
                 type="submit"
-                variant="cyan"
-                size="lg"
-                className="w-full sm:w-auto justify-center !min-h-[52px]"
-                disabled={isSubmitting}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-black transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
               >
-                {isSubmitting ? (
-                  "Initiating Inquiry..."
-                ) : (
-                  <>Submit & Chat on WhatsApp <Send className="w-4 h-4 ml-1.5" /></>
-                )}
-              </Button>
+                Send via WhatsApp
+                <Send className="h-4 w-4" />
+              </button>
             </div>
-          </form>
+          </motion.form>
         )}
       </AnimatePresence>
-
-      {/* Quick Direct Channel Links */}
-      <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <a
-          href={`https://wa.me/${COMPANY.whatsappNumber}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-[64px] p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20 hover:border-emerald-500/50 flex items-center gap-3 transition-colors group active:bg-emerald-950/40"
-        >
-          <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition-transform shrink-0">
-            <MessageSquare className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-[11px] font-mono text-emerald-400 block uppercase tracking-wide">Primary Channel</span>
-            <span className="text-sm font-semibold text-white">WhatsApp Chat</span>
-          </div>
-        </a>
-
-        <a
-          href={`tel:${COMPANY.phone.replace(/\s+/g, "")}`}
-          className="min-h-[64px] p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 flex items-center gap-3 transition-colors group active:bg-slate-900"
-        >
-          <div className="p-2.5 rounded-lg bg-cyan-500/10 text-cyan-400 group-hover:scale-110 transition-transform shrink-0">
-            <PhoneCall className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-[11px] font-mono text-slate-400 block uppercase tracking-wide">Direct Call</span>
-            <span className="text-sm font-semibold text-white">{COMPANY.phone}</span>
-          </div>
-        </a>
-
-        <a
-          href={`mailto:${COMPANY.email}`}
-          className="min-h-[64px] p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 flex items-center gap-3 transition-colors group active:bg-slate-900"
-        >
-          <div className="p-2.5 rounded-lg bg-cyan-500/10 text-cyan-400 group-hover:scale-110 transition-transform shrink-0">
-            <Mail className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-[11px] font-mono text-slate-400 block uppercase tracking-wide">Email Desk</span>
-            <span className="text-sm font-semibold text-white break-all">{COMPANY.email}</span>
-          </div>
-        </a>
-      </div>
     </div>
   );
 };

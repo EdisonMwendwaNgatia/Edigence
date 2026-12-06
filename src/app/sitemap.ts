@@ -3,7 +3,7 @@ import { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://edigence.co.ke";
 
-  const routes = ["", "/services", "/solutions", "/projects", "/about", "/contact"];
+  const routes = ["", "/services", "/projects", "/about", "/contact"];
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

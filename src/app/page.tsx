@@ -4,7 +4,6 @@ import { Services } from "@/components/home/Services";
 import { FeaturedProjects } from "@/components/home/FeaturedProjects";
 import { WhyEdigence } from "@/components/home/WhyEdigence";
 import { Process } from "@/components/home/Process";
-import { CTA } from "@/components/home/CTA";
 
 export default function HomePage() {
   return (
@@ -13,8 +12,6 @@ export default function HomePage() {
       <Services />
       <FeaturedProjects />
       <WhyEdigence />
-      <Process />
-      <CTA />
     </>
   );
 }
